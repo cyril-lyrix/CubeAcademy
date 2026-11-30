@@ -4206,7 +4206,7 @@ function pdfHeader(pg, title, sub) {
   pg.rect(0, 0, 595, 96, '#1e1b4b'); pg.rect(0, 96, 595, 4, '#6c5ce7');
   pg.text(40, 30, 'CubeAcademy', 12, 'F2', '#a29bfe'); pg.text(40, 50, title, 24, 'F2', '#ffffff'); pg.text(40, 80, sub, 10, 'F1', '#c7c9e8');
 }
-function pdfFooter(pg) { pg.text(40, 805, 'CubeAcademy - Created by Cyril Jay Garcia  |  Generated ' + fmtDate(Date.now()), 9, 'F1', '#9aa0b8'); }
+function pdfFooter(pg) { pg.text(40, 805, 'CubeAcademy - Created by Sai' + fmtDate(Date.now()), 9, 'F1', '#9aa0b8'); }
 function pdfBuild(pages) {
   const o = [null];
   o[1] = '<< /Type /Catalog /Pages 2 0 R >>';
