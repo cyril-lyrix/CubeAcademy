@@ -1494,6 +1494,119 @@ html.fx-instant .card::before,html.fx-instant .alg-case::before,html.fx-instant 
 #cursorRing.down{--ring-s:1;background:transparent}
 .cfx-ripple,#gridRipples{display:none!important}
 </style>
+<style id="topbar-and-cursor-fix-v10">
+/* overlays (motes, cursor grid, glow) sit above the page but BELOW the top bar and sidebar */
+#fxCanvas{z-index:50!important}
+#cursorGlow{z-index:48!important;will-change:translate}
+#cursorGrid{z-index:49!important}
+#cursorRing{will-change:translate}
+.sidebar{z-index:90}
+/* the top bar never moves with the page */
+html body .topbar{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:100!important;
+  transform:translateZ(0);backface-visibility:hidden;isolation:isolate;background:#050505!important;backdrop-filter:none!important}
+html,body{overflow-x:clip!important}
+html{overscroll-behavior-y:none;scroll-padding-top:74px}
+</style>
+<style id="no-diamond-v11">
+/* no diamond: hovering buttons/items never enlarges or rotates the square */
+html.sq-cursor #cursorRing.hot{rotate:0deg!important;scale:1!important;--ring-s:1;--ring-r:0deg;width:20px;height:20px;margin:-10px 0 0 -10px;
+  background:transparent!important;border-color:#e9f2ff!important}
+/* over the selected / active item the square is hidden and the normal pointer is used */
+html.sq-cursor.cursor-over-selected #cursorRing{opacity:0!important;visibility:hidden!important}
+html.sq-cursor.cursor-over-selected :is(.nav-item.active,.tab.active,.seg-btn.active,.pchip.active,.practice-mode-btn.active,.filter-chip.active,.mt-opt.active,.ca-tabs button.active,.ca-lib-link.active,.ca-set-rail button.active,[aria-current="page"]),
+html.sq-cursor.cursor-over-selected :is(.nav-item.active,.tab.active,.seg-btn.active,.pchip.active,.practice-mode-btn.active,.filter-chip.active,.mt-opt.active,.ca-tabs button.active,.ca-lib-link.active,.ca-set-rail button.active,[aria-current="page"]) *{cursor:pointer!important}
+</style>
+<style id="dash-stats-v12">
+/* ===== DASHBOARD STATS ===== */
+.ds{margin:6px 0 28px;position:relative}
+.ds-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
+.ds-title{display:flex;align-items:center;gap:10px;font:700 15px/1 var(--ca-head,inherit);letter-spacing:.2em;text-transform:uppercase;color:#f2f6fa}
+.ds-title::after{content:"";width:64px;height:1px;background:linear-gradient(90deg,var(--ca-blue,#1a8cff),transparent)}
+.ds-dot{width:8px;height:8px;background:var(--ca-blue,#1a8cff);box-shadow:0 0 10px var(--ca-blue,#1a8cff);animation:dsBlink 2.4s ease-in-out infinite}
+@keyframes dsBlink{50%{opacity:.35}}
+.ds-sub{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ca-mute,#6b7886)}
+
+.ds-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.ds-tile,.ds-panel{position:relative;background:linear-gradient(160deg,#0d1218 0%,#080b0f 100%);border:1px solid var(--ca-line,#1b232c);transition:border-color .25s,transform .35s cubic-bezier(.22,1,.36,1)}
+.ds-tile::before,.ds-panel::before{content:"";position:absolute;left:-1px;top:-1px;width:14px;height:14px;border-left:2px solid var(--ca-blue,#1a8cff);border-top:2px solid var(--ca-blue,#1a8cff);pointer-events:none;transition:width .3s,height .3s}
+.ds-tile::after,.ds-panel::after{content:"";position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-right:2px solid var(--ca-blue,#1a8cff);border-bottom:2px solid var(--ca-blue,#1a8cff);pointer-events:none;transition:width .3s,height .3s}
+.ds-tile:hover,.ds-panel:hover{border-color:#26425f;transform:translateY(-2px)}
+.ds-tile:hover::before,.ds-tile:hover::after,.ds-panel:hover::before,.ds-panel:hover::after{width:24px;height:24px}
+.ds-tile{padding:18px 18px 16px;overflow:hidden;animation:dsRise .7s cubic-bezier(.22,1,.36,1) backwards}
+.ds-tile:nth-child(2){animation-delay:.06s}.ds-tile:nth-child(3){animation-delay:.12s}.ds-tile:nth-child(4){animation-delay:.18s}
+@keyframes dsRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.ds-tile .ds-scan{position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,transparent,var(--ca-cyan,#5cc8ff),transparent);background-size:35% 100%;background-repeat:no-repeat;animation:dsScan 4.2s linear infinite;opacity:.8}
+@keyframes dsScan{0%{background-position:-60% 0}100%{background-position:170% 0}}
+.ds-k{font:700 11px/1 var(--ca-head,inherit);letter-spacing:.2em;text-transform:uppercase;color:var(--ca-cyan,#5cc8ff);display:flex;align-items:center;gap:8px}
+.ds-k svg{width:14px;height:14px;opacity:.9}
+.ds-v{margin-top:14px;font:800 46px/1 var(--ca-head,inherit);letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#fff 25%,#8fc9ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(26,140,255,.35))}
+.ds-v small{font-size:17px;letter-spacing:.04em;margin-left:3px;opacity:.7}
+.ds-s{margin-top:9px;font-size:12px;color:var(--ca-dim,#a3afbd);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ds-s b{color:#f2f6fa;font-weight:600}
+.ds-chip{padding:2px 7px;border:1px solid #24415f;background:rgba(26,140,255,.1);color:#9fd0ff;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+
+.ds-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.ds-panel{padding:18px 20px 16px}
+.ds-ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ds-pt{font:700 12px/1 var(--ca-head,inherit);letter-spacing:.2em;text-transform:uppercase;color:#dbe6f2}
+.ds-leg{display:flex;gap:14px;font-size:11px;color:var(--ca-mute,#6b7886);letter-spacing:.06em;text-transform:uppercase}
+.ds-leg i{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:6px;background:var(--ca-blue,#1a8cff)}
+.ds-leg i.d{background:repeating-linear-gradient(90deg,#ffd24a 0 4px,transparent 4px 7px)}
+#dsChart{width:100%;height:210px;position:relative}
+#dsChart svg{width:100%;height:100%;display:block;overflow:visible}
+.ds-gl{stroke:#16202a;stroke-width:1}
+.ds-ax{fill:#5f6d7b;font:10.5px ui-monospace,Consolas,monospace}
+.ds-line{fill:none;stroke:var(--ca-blue,#1a8cff);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(26,140,255,.7));stroke-dasharray:1;stroke-dashoffset:1;animation:dsDraw 1.3s .15s cubic-bezier(.22,1,.36,1) forwards}
+.ds-ao{fill:none;stroke:#ffd24a;stroke-width:1.6;stroke-dasharray:5 4;opacity:.9}
+@keyframes dsDraw{to{stroke-dashoffset:0}}
+.ds-area{opacity:0;animation:dsFade .9s .5s ease forwards}
+@keyframes dsFade{to{opacity:1}}
+.ds-pt-dot{fill:#050505;stroke:#5cc8ff;stroke-width:1.6;transition:r .2s}
+.ds-pt-dot:hover{r:5.5;fill:#5cc8ff}
+.ds-best{fill:#ffd24a;stroke:#050505;stroke-width:1.5}
+.ds-empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:var(--ca-dim,#a3afbd);font-size:13px;
+  background:repeating-linear-gradient(90deg,rgba(26,140,255,.05) 0 1px,transparent 1px 36px),repeating-linear-gradient(0deg,rgba(26,140,255,.05) 0 1px,transparent 1px 36px)}
+
+.ds-rings{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-items:center;height:calc(100% - 28px)}
+.ds-ring{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.ds-ring svg{width:80px;height:80px;transform:rotate(-90deg);overflow:visible}
+.ds-rt{fill:none;stroke:#141c25;stroke-width:7}
+.ds-rv{fill:none;stroke-width:7;stroke-linecap:butt;stroke-dasharray:0 1;filter:drop-shadow(0 0 5px currentColor);transition:stroke-dasharray 1.2s cubic-bezier(.22,1,.36,1)}
+.ds-rc{position:relative;width:80px;height:80px}
+.ds-rc svg{position:absolute;inset:0}
+.ds-rc b{position:absolute;inset:0;display:grid;place-items:center;font:800 13px/1 var(--ca-head,inherit);color:#f2f6fa;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.ds-rl{font:700 10.5px/1.2 var(--ca-head,inherit);letter-spacing:.16em;text-transform:uppercase;color:var(--ca-mute,#6b7886)}
+
+.ds-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ds-mi{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.ds-mi .ds-ic{width:38px;height:38px;flex:none;display:grid;place-items:center;border:1px solid #24415f;background:rgba(26,140,255,.08);color:var(--ca-cyan,#5cc8ff)}
+.ds-mi .ds-ic svg{width:19px;height:19px}
+.ds-mi .ds-mv{font:800 22px/1 var(--ca-head,inherit);color:#f2f6fa;font-variant-numeric:tabular-nums}
+.ds-mi .ds-ml{margin-top:5px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ca-mute,#6b7886)}
+
+@media (max-width:1100px){.ds-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ds-mini{grid-template-columns:repeat(3,minmax(0,1fr))}.ds-row{grid-template-columns:1fr}}
+@media (max-width:560px){.ds-v{font-size:38px}.ds-rings{grid-template-columns:repeat(3,1fr)}.ds-ring svg,.ds-rc{width:76px;height:76px}.ds-mini{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.ds-tile,.ds-line,.ds-area,.ds-scan,.ds-dot{animation:none!important}.ds-line{stroke-dashoffset:0}.ds-area{opacity:1}}
+</style>
+<style id="case-search-v13">
+.case-search{display:flex;align-items:center;gap:10px;margin:14px 0 4px;padding:0 12px;height:46px;position:relative;
+  background:linear-gradient(160deg,#0d1218,#080b0f);border:1px solid var(--ca-line,#1b232c);transition:border-color .2s,box-shadow .25s}
+.case-search::before{content:"";position:absolute;left:-1px;top:-1px;width:12px;height:12px;border-left:2px solid var(--ca-blue,#1a8cff);border-top:2px solid var(--ca-blue,#1a8cff);pointer-events:none}
+.case-search::after{content:"";position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-right:2px solid var(--ca-blue,#1a8cff);border-bottom:2px solid var(--ca-blue,#1a8cff);pointer-events:none}
+.case-search:focus-within{border-color:#2e5f94;box-shadow:0 0 0 3px rgba(26,140,255,.12),0 0 24px -8px rgba(26,140,255,.5)}
+.case-search .ico{width:18px;height:18px;flex:none;color:var(--ca-cyan,#5cc8ff)}
+.case-search input{flex:1;min-width:0;height:100%;background:transparent;border:0;outline:0;color:#f2f6fa;font:500 14px/1 inherit;letter-spacing:.02em}
+.case-search input::placeholder{color:#5f6d7b;letter-spacing:.02em}
+.case-search input::-webkit-search-cancel-button{display:none}
+.case-search-x{visibility:hidden;width:26px;height:26px;display:grid;place-items:center;color:#8d9bab;border:1px solid transparent;font-size:12px}
+.case-search-x:hover{color:#fff;border-color:#2b3947}
+.case-search-n{flex:none;font:700 10.5px/1 var(--ca-head,inherit);letter-spacing:.16em;text-transform:uppercase;color:var(--ca-cyan,#5cc8ff);min-width:0}
+html body .case-search input,html body .case-search input:focus,html body .case-search input:focus-visible{outline:0!important;box-shadow:none!important;border:0!important;background:transparent!important}
+/* smaller square cursor over buttons / selected items */
+html.sq-cursor #cursorRing.hot{width:12px!important;height:12px!important;margin:-6px 0 0 -6px!important;border-width:1.5px}
+html.sq-cursor #cursorRing.hot::after{width:2px;height:2px;margin:-1px 0 0 -1px}
+</style>
 </head>
 <body data-theme="dark">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></symbol><symbol id="i-stopwatch" viewBox="0 0 24 24"><path d="M9 2h6"/><path d="M12 2v3"/><circle cx="12" cy="14" r="8"/><path d="M12 14V9"/><path d="M12 14l3.5 2"/><path d="M19 5l1.5 1.5"/></symbol><symbol id="i-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5"/><path d="M12 17v5"/><path d="M2 12h5"/><path d="M17 12h5"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></symbol><symbol id="i-shrink" viewBox="0 0 24 24"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol><symbol id="i-books" viewBox="0 0 24 24"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></symbol><symbol id="i-bulb" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></symbol><symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol><symbol id="i-checkc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol><symbol id="i-circledot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></symbol><symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="4" ry="4"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></symbol><symbol id="i-gamepad" viewBox="0 0 24 24"><line x1="6" x2="10" y1="12" y2="12"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="15" x2="15.01" y1="13" y2="13"/><line x1="18" x2="18.01" y1="11" y2="11"/><rect width="20" height="12" x="2" y="6" rx="4"/></symbol><symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol><symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol><symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r="1" fill="currentColor"/><circle cx="17.5" cy="10.5" r="1" fill="currentColor"/><circle cx="8.5" cy="7.5" r="1" fill="currentColor"/><circle cx="6.5" cy="12.5" r="1" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-pointer" viewBox="0 0 24 24"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol><symbol id="i-rotate" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="i-timer" viewBox="0 0 24 24"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol><symbol id="i-type" viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></symbol><symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-xc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol><symbol id="i-sqdot" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="4"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></symbol><symbol id="i-columns" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></symbol></defs></svg>
@@ -1553,10 +1666,15 @@ html.fx-instant .card::before,html.fx-instant .alg-case::before,html.fx-instant 
         <button type="button" class="ca-tile" onclick="caGo('settings')"><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg><strong>Settings</strong><small>Customize your experience</small></button>
       </div>
 
-      <div class="stat-grid">
-        <div class="stat"><div class="label">OLL Learned</div><div class="value" id="statOLL">0 / 57</div><div class="sub">Orientation</div></div>
-        <div class="stat"><div class="label">PLL Learned</div><div class="value" id="statPLL">0 / 21</div><div class="sub">Permutation</div></div>
-      </div>
+      <section class="ds" id="dashStats" aria-label="Your stats">
+        <div class="ds-head"><div class="ds-title"><span class="ds-dot"></span>Stats</div><div class="ds-sub" id="dsSub">Live from your solves &amp; drills</div></div>
+        <div class="ds-kpis" id="dsKpis"></div>
+        <div class="ds-row">
+          <div class="ds-panel"><div class="ds-ph"><div class="ds-pt">Solve trend · last 40</div><div class="ds-leg"><span><i></i>Time</span><span><i class="d"></i>Ao5</span></div></div><div id="dsChart"></div></div>
+          <div class="ds-panel"><div class="ds-ph"><div class="ds-pt">Mastery</div></div><div class="ds-rings" id="dsRings"></div></div>
+        </div>
+        <div class="ds-mini" id="dsMini"></div>
+      </section>
 
 
       <div class="card">
@@ -1956,6 +2074,7 @@ html.fx-instant .card::before,html.fx-instant .alg-case::before,html.fx-instant 
 
       <div class="card">
         <div class="case-title-row"><h2><svg class="ico" aria-hidden="true"><use href="#i-palette"/></svg> The 57 OLL Cases</h2><div class="case-global-controls" data-case-controls="oll"></div></div>
+        <div class="case-search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="ollSearch" type="search" placeholder="Search OLL — number, name, shape or algorithm   ( / )" autocomplete="off" spellcheck="false" oninput="setCaseSearch('oll',this.value)" onkeydown="if(event.key==='Escape'){clearCaseSearch('oll')}"><button type="button" class="case-search-x" onclick="clearCaseSearch('oll')" aria-label="Clear search">✕</button><span class="case-search-n" id="ollCount"></span></div>
         <div class="filter-bar" style="margin-top:14px">
           <button class="filter-chip active" onclick="filterOLL('all',this)">All (57)</button>
           <button class="filter-chip" onclick="filterOLL('dot',this)">Dot</button>
@@ -1980,6 +2099,7 @@ html.fx-instant .card::before,html.fx-instant .alg-case::before,html.fx-instant 
 
       <div class="card">
         <div class="case-title-row"><h2><svg class="ico" aria-hidden="true"><use href="#i-palette"/></svg> The 21 PLL Cases</h2><div class="case-global-controls" data-case-controls="pll"></div></div>
+        <div class="case-search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="pllSearch" type="search" placeholder="Search PLL — number, name, shape or algorithm   ( / )" autocomplete="off" spellcheck="false" oninput="setCaseSearch('pll',this.value)" onkeydown="if(event.key==='Escape'){clearCaseSearch('pll')}"><button type="button" class="case-search-x" onclick="clearCaseSearch('pll')" aria-label="Clear search">✕</button><span class="case-search-n" id="pllCount"></span></div>
         <div class="filter-bar" style="margin-top:14px">
           <button class="filter-chip active" onclick="filterPLL('all',this)">All (21)</button>
           <button class="filter-chip" onclick="filterPLL('adjacent',this)">Adjacent Swap</button>
@@ -3901,6 +4021,7 @@ function saveState() {
 function updateStats() {
   const el = id => document.getElementById(id);
   if (el('statLessons')) el('statLessons').textContent = getCompletedLessonCount() + ' / ' + LESSON_PAGE_IDS.length;
+  if (typeof renderDashStats === 'function') renderDashStats();
   if (el('statOLL')) el('statOLL').textContent = Object.values(state.ollLearned).filter(Boolean).length + ' / 57';
   if (el('statPLL')) el('statPLL').textContent = Object.values(state.pllLearned).filter(Boolean).length + ' / 21';
   if (el('statSessions')) el('statSessions').textContent = state.practiceSessions || 0;
@@ -3929,6 +4050,7 @@ function showPage(id) {
   if (window.innerWidth < 1000) document.getElementById('sidebar').classList.remove('open');
   window.scrollTo(0, 0);
   if (id === 'progress') renderProgressPage();
+  if (id === 'dashboard' && typeof renderDashStats === 'function') renderDashStats();
   if (id === 'memory-coach') renderMemoryCoach();
   if (id === 'glossary') renderGlossary('');
   if (id === 'practice' && !currentScramble && document.getElementById('ptab-scramble')?.style.display !== 'none') setTimeout(() => { if (!currentScramble) newScramble(); }, 0);
@@ -3992,8 +4114,9 @@ function renderOLL() {
   else if (ollFilter === 'fish') cases = cases.filter(c => [9,10,35,37].includes(Number(c.n)));
   else if (ollFilter === 'awkward') cases = cases.filter(c => [29,30,41,42].includes(Number(c.n)));
   else if (ollGroups[ollFilter]) cases = cases.filter(c => ollGroups[ollFilter].includes(Number(c.n)));
+  cases = applyCaseQuery('oll', cases);
   if (cases.length === 0) {
-    list.innerHTML = '<p style="color:var(--text-dim)">No cases in this category yet.</p>';
+    list.innerHTML = '<p style="color:var(--text-dim)">' + (caseQuery.oll ? 'No OLL case matches “' + caseQuery.oll.replace(/[<>&]/g, '') + '”.' : 'No cases in this category yet.') + '</p>';
     return;
   }
   list.innerHTML = '';
@@ -4043,8 +4166,9 @@ function renderPLL() {
   let cases = PLL_CASES;
   if (pllFilter === 'learned') cases = cases.filter(c => state.pllLearned[c.n]);
   else if (pllFilter !== 'all') cases = cases.filter(c => c.cat === pllFilter);
+  cases = applyCaseQuery('pll', cases);
   if (cases.length === 0) {
-    list.innerHTML = '<p style="color:var(--text-dim)">No cases in this category yet.</p>';
+    list.innerHTML = '<p style="color:var(--text-dim)">' + (caseQuery.pll ? 'No PLL case matches “' + caseQuery.pll.replace(/[<>&]/g, '') + '”.' : 'No cases in this category yet.') + '</p>';
     return;
   }
   list.innerHTML = '';
@@ -4528,7 +4652,7 @@ function updateCrossEstimate() {
    ALGORITHM RECORDS (saved in this browser)
    ================================================================ */
 let algRecords = (() => { try { const a = JSON.parse(localStorage.getItem('cubeAlgRecords') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
-function saveAlgRecords() { try { localStorage.setItem('cubeAlgRecords', JSON.stringify(algRecords.slice(-500))); } catch (e) {} }
+function saveAlgRecords() { try { localStorage.setItem('cubeAlgRecords', JSON.stringify(algRecords.slice(-500))); } catch (e) {} if (typeof renderDashStats === 'function') renderDashStats(); }
 function addAlgRecord(r) {
   r.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 5); r.at = Date.now();
   algRecords.push(r); saveAlgRecords(); renderAlgRecords(); renderCaseTrainingAttempts();
@@ -5087,7 +5211,7 @@ document.addEventListener('contextmenu', e => {
 })();
 /* ---- Practice history: records, average, best / slowest ---- */
 let practiceHistory = (() => { try { const a = JSON.parse(localStorage.getItem('cubePracticeHistory') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } })();
-function savePracticeHistory() { try { localStorage.setItem('cubePracticeHistory', JSON.stringify(practiceHistory.slice(-500))); } catch (e) {} }
+function savePracticeHistory() { try { localStorage.setItem('cubePracticeHistory', JSON.stringify(practiceHistory.slice(-500))); } catch (e) {} if (typeof renderDashStats === 'function') renderDashStats(); }
 function fmtTime(ms) {
   const t = ms / 1000;
   if (t >= 60) { const m = Math.floor(t / 60); return m + ':' + (t - m * 60).toFixed(2).padStart(5, '0'); }
@@ -9282,8 +9406,8 @@ applyFxPrefs();
   const frame=()=>{
     gx+=(tx-gx)*.2; gy+=(ty-gy)*.2; rx=tx; ry=ty;
     grid.style.setProperty('--mx',gx.toFixed(1)+'px'); grid.style.setProperty('--my',gy.toFixed(1)+'px');
-    if(glow) glow.style.transform='translate3d('+gx.toFixed(1)+'px,'+gy.toFixed(1)+'px,0)';
-    if(ring) ring.style.transform='translate3d('+rx.toFixed(1)+'px,'+ry.toFixed(1)+'px,0)';
+    if(glow) glow.style.translate=gx.toFixed(1)+'px '+gy.toFixed(1)+'px';
+    if(ring) ring.style.translate=rx.toFixed(1)+'px '+ry.toFixed(1)+'px';
     const d=Math.abs(tx-gx)+Math.abs(ty-gy)+Math.abs(tx-rx)+Math.abs(ty-ry);
     raf=d>.6?requestAnimationFrame(frame):0;
   };
@@ -9301,14 +9425,14 @@ applyFxPrefs();
     if(ring && !ring.classList.contains('on')){   // coming back into the window: appear right at the pointer
       gx=rx=tx; gy=ry=ty;
       grid.style.setProperty('--mx',tx+'px'); grid.style.setProperty('--my',ty+'px');
-      if(glow) glow.style.transform='translate3d('+tx+'px,'+ty+'px,0)';
-      ring.style.transform='translate3d('+tx+'px,'+ty+'px,0)';
+      if(glow) glow.style.translate=tx+'px '+ty+'px';
+      ring.style.translate=tx+'px '+ty+'px';
     }
     show(true); if(fx) wake(); kick();
     if(root.classList.contains('fx-instant')) requestAnimationFrame(()=>root.classList.remove('fx-instant'));
     if(ring) ring.classList.toggle('hot',!!(e.target.closest&&e.target.closest(HOT)));
     const selectedUnderPointer = e.target.closest && e.target.closest(
-      '.selected,.is-selected,[aria-selected="true"],[aria-pressed="true"],[data-selected="true"]'
+      '.selected,.is-selected,.nav-item.active,.tab.active,.seg-btn.active,.pchip.active,.practice-mode-btn.active,.filter-chip.active,.mt-opt.active,.ca-tabs button.active,.ca-lib-link.active,.ca-set-rail button.active,[aria-selected="true"],[aria-pressed="true"],[aria-current="page"],[data-selected="true"]'
     );
     root.classList.toggle('cursor-over-selected', !!selectedUnderPointer);
     if(fx) spot(e.target);
@@ -9436,10 +9560,140 @@ html.sq-cursor.settings-open :is(input,textarea,[contenteditable="true"]) {
   observer.observe(document.documentElement, {subtree:true, childList:true, attributes:true, attributeFilter:['class']});
   sync();
 })();
+/* ===== dashboard stats (solves, averages, trend, learned rings, drills) — no module/lesson progress ===== */
+function renderDashStats(){
+  const root = document.getElementById('dashStats'); if (!root) return;
+  const H = (typeof practiceHistory !== 'undefined' && Array.isArray(practiceHistory)) ? practiceHistory : [];
+  const A = (typeof algRecords !== 'undefined' && Array.isArray(algRecords)) ? algRecords : [];
+  const S = (typeof state !== 'undefined' && state) ? state : {};
+  const ft = ms => (typeof fmtTime === 'function' ? fmtTime(ms) : (ms / 1000).toFixed(2));
+  const ms = H.map(x => x.ms).filter(x => x > 0);
+  const n = ms.length;
+  const aoAt = (arr, i, k) => { if (i + 1 < k) return null; const w = arr.slice(i + 1 - k, i + 1).slice().sort((a, b) => a - b); const m = w.slice(1, -1); return m.reduce((a, b) => a + b, 0) / m.length; };
+  const bestAo = k => { let b = null; for (let i = 0; i < ms.length; i++) { const v = aoAt(ms, i, k); if (v != null && (b == null || v < b)) b = v; } return b; };
+  const best = n ? Math.min.apply(null, ms) : null;
+  const ao5 = aoAt(ms, n - 1, 5), ao12 = aoAt(ms, n - 1, 12);
+  const sod = new Date(); sod.setHours(0, 0, 0, 0);
+  const today = H.filter(x => x.at >= sod.getTime()).length;
+  const total = ms.reduce((a, b) => a + b, 0);
+  const crossN = H.map(x => x.cross && x.cross.n).filter(x => typeof x === 'number');
+  const crossAvg = crossN.length ? crossN.reduce((a, b) => a + b, 0) / crossN.length : null;
+  const days = new Set(H.map(x => { const d = new Date(x.at); d.setHours(0, 0, 0, 0); return d.getTime(); }));
+  let streak = 0; { const d = new Date(); d.setHours(0, 0, 0, 0); if (!days.has(d.getTime())) d.setDate(d.getDate() - 1); while (days.has(d.getTime())) { streak++; d.setDate(d.getDate() - 1); } }
+  const att = A.filter(r => r.kind === 'attempt' && r.ms > 0);
+  const fastAlg = att.length ? Math.min.apply(null, att.map(r => r.ms)) : null;
+  const ollN = Object.values(S.ollLearned || {}).filter(Boolean).length, pllN = Object.values(S.pllLearned || {}).filter(Boolean).length;
+  const qAcc = S.quizTotal ? Math.round(100 * S.quizCorrect / S.quizTotal) : 0;
+  const dash = v => v == null ? '—' : ft(v);
+  const IC = {
+    solve:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>',
+    bolt:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+    avg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18 9 11l4 4 7-9"/></svg>',
+    cross:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M3 12h18"/></svg>',
+    fire:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg>',
+    drill:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>',
+    time:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12M6 21h12M7 3c0 6 10 6 10 12v6M17 3c0 6-10 6-10 12v6"/></svg>'
+  };
+  const tile = (k, ic, v, sub, count) => '<div class="ds-tile"><span class="ds-scan"></span><div class="ds-k">' + IC[ic] + k + '</div><div class="ds-v"' + (count != null ? ' data-count="' + count + '"' : '') + '>' + v + '</div><div class="ds-s">' + sub + '</div></div>';
+  const bA5 = bestAo(5), bA12 = bestAo(12);
+  const kpis =
+    tile('Solves', 'solve', n, '<span class="ds-chip">' + today + ' today</span><span><b>' + days.size + '</b> active day' + (days.size === 1 ? '' : 's') + '</span>', n) +
+    tile('Best single', 'bolt', dash(best), n ? '<span>Mean <b>' + ft(total / n) + '</b></span>' : '<span>Record a solve to start</span>') +
+    tile('Ao5', 'avg', dash(ao5), bA5 != null ? '<span class="ds-chip">best ' + ft(bA5) + '</span>' : '<span>Needs 5 solves</span>') +
+    tile('Ao12', 'avg', dash(ao12), bA12 != null ? '<span class="ds-chip">best ' + ft(bA12) + '</span>' : '<span>Needs 12 solves</span>');
+  document.getElementById('dsKpis').innerHTML = kpis;
+
+  /* trend chart: last 40 solves, Ao5 overlay, best marker */
+  const W = 640, Hh = 210, pl = 38, pr = 10, pt = 14, pb = 22;
+  const chart = document.getElementById('dsChart');
+  const last = ms.slice(-40), off = ms.length - last.length;
+  if (last.length < 2) {
+    chart.innerHTML = '<div class="ds-empty"><div>' + (n ? 'One more solve and the trend line appears.' : 'No solves yet — your trend shows up here.') + '</div><button class="btn btn-primary" onclick="caGo(\'practice\')">Open Scramble &amp; Timer →</button></div>';
+  } else {
+    const lo = Math.min.apply(null, last), hi = Math.max.apply(null, last), pad = (hi - lo || 1000) * .15;
+    const y0 = Math.max(0, lo - pad), y1 = hi + pad;
+    const X = i => pl + (W - pl - pr) * (i / (last.length - 1));
+    const Y = v => pt + (Hh - pt - pb) * (1 - (v - y0) / (y1 - y0));
+    const pts = last.map((v, i) => [X(i), Y(v)]);
+    const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const area = d + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (Hh - pb) + ' L' + pts[0][0].toFixed(1) + ' ' + (Hh - pb) + ' Z';
+    const aoPts = []; last.forEach((v, i) => { const a = aoAt(ms, off + i, 5); if (a != null) aoPts.push((aoPts.length ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(a).toFixed(1)); });
+    let grid = ''; for (let g = 0; g < 4; g++) { const v = y0 + (y1 - y0) * (g / 3), y = Y(v); grid += '<line class="ds-gl" x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '"/><text class="ds-ax" x="' + (pl - 6) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end">' + ft(v) + '</text>'; }
+    const bi = last.indexOf(Math.min.apply(null, last));
+    chart.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + Hh + '" preserveAspectRatio="none" role="img" aria-label="Solve times trend">' +
+      '<defs><linearGradient id="dsg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a8cff" stop-opacity=".38"/><stop offset="1" stop-color="#1a8cff" stop-opacity="0"/></linearGradient></defs>' +
+      grid + '<path class="ds-area" d="' + area + '" fill="url(#dsg)"/>' +
+      (aoPts.length > 1 ? '<path class="ds-ao" d="' + aoPts.join(' ') + '"/>' : '') +
+      '<path class="ds-line" pathLength="1" d="' + d + '"/>' +
+      pts.map((p, i) => '<circle class="ds-pt-dot" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3"><title>#' + (off + i + 1) + ' · ' + ft(last[i]) + '</title></circle>').join('') +
+      '<rect class="ds-best" x="' + (pts[bi][0] - 5).toFixed(1) + '" y="' + (pts[bi][1] - 5).toFixed(1) + '" width="10" height="10" transform="rotate(45 ' + pts[bi][0].toFixed(1) + ' ' + pts[bi][1].toFixed(1) + ')"><title>Best ' + ft(last[bi]) + '</title></rect></svg>';
+  }
+
+  /* rings */
+  const ring = (id, label, frac, text, color) => '<div class="ds-ring"><div class="ds-rc"><svg viewBox="0 0 100 100"><circle class="ds-rt" cx="50" cy="50" r="40"/><circle class="ds-rv" cx="50" cy="50" r="40" pathLength="1" style="color:' + color + ';stroke:' + color + '" data-f="' + Math.max(0, Math.min(1, frac)).toFixed(4) + '"/></svg><b' + (id ? ' id="' + id + '"' : '') + '>' + text + '</b></div><div class="ds-rl">' + label + '</div></div>';
+  document.getElementById('dsRings').innerHTML =
+    ring('statOLL', 'OLL learned', ollN / 57, ollN + ' / 57', '#1a8cff') +
+    ring('statPLL', 'PLL learned', pllN / 21, pllN + ' / 21', '#5cc8ff') +
+    ring('', 'Quiz accuracy', qAcc / 100, S.quizTotal ? qAcc + '%' : '—', '#ffd24a');
+  requestAnimationFrame(() => requestAnimationFrame(() => root.querySelectorAll('.ds-rv').forEach(c => { const f = parseFloat(c.getAttribute('data-f')) || 0; c.style.strokeDasharray = f + ' 1'; })));
+
+  /* mini tiles */
+  const mini = (ic, v, l) => '<div class="ds-panel ds-mi"><div class="ds-ic">' + IC[ic] + '</div><div><div class="ds-mv">' + v + '</div><div class="ds-ml">' + l + '</div></div></div>';
+  const tm = total >= 3600000 ? Math.floor(total / 3600000) + 'h ' + Math.floor((total % 3600000) / 60000) + 'm' : total >= 60000 ? Math.floor(total / 60000) + 'm ' + Math.floor((total % 60000) / 1000) + 's' : Math.round(total / 1000) + 's';
+  document.getElementById('dsMini').innerHTML =
+    mini('fire', streak + (streak === 1 ? ' day' : ' days'), 'Practice streak') +
+    mini('drill', att.length + (fastAlg != null ? ' · ' + ft(fastAlg) : ''), 'Alg drills · fastest') +
+    mini('time', n ? tm : '—', 'Total solve time');
+  const sub = document.getElementById('dsSub'); if (sub) sub.textContent = n ? 'Last updated just now' : 'Waiting for your first solve';
+
+  /* count-up for the integer tile, once per value change */
+  root.querySelectorAll('[data-count]').forEach(el => {
+    const to = +el.getAttribute('data-count'), from = +(el.dataset.shown || 0);
+    if (to === from || matchMedia('(prefers-reduced-motion:reduce)').matches) { el.textContent = to; el.dataset.shown = to; return; }
+    const t0 = performance.now();
+    (function tick(t) { const k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(from + (to - from) * e); if (k < 1) requestAnimationFrame(tick); else el.dataset.shown = to; })(t0);
+  });
+}
+window.renderDashStats = renderDashStats;
+setTimeout(renderDashStats, 0);
+
+/* ===== OLL / PLL search (number, name, shape/group, algorithm) ===== */
+const caseQuery = { oll: '', pll: '' };
+let caseSearchT = { oll: 0, pll: 0 };
+function applyCaseQuery(kind, cases) {
+  const q = (caseQuery[kind] || '').trim().toLowerCase();
+  const cnt = document.getElementById(kind + 'Count'), clr = document.querySelector('#' + kind + 'Search + .case-search-x');
+  if (clr) clr.style.visibility = q ? 'visible' : 'hidden';
+  if (!q) { if (cnt) cnt.textContent = ''; return cases; }
+  const toks = q.replace(/[“”"]/g, '').split(/\s+/).filter(Boolean);
+  const out = cases.filter(c => {
+    const hay = (kind + ' ' + kind + c.n + ' ' + c.n + ' ' + (c.name || '') + ' ' + (c.cat || '') + ' ' + (c.alg || '')).toLowerCase();
+    const words = hay.split(/[^a-z0-9']+/).filter(Boolean);
+    const alg = (c.alg || '').toLowerCase().replace(/[()]/g, '').replace(/\s+/g, ' ');
+    if (q.length > 2 && alg.indexOf(q.replace(/\s+/g, ' ')) !== -1) return true;     // whole algorithm fragment
+    return toks.every(t => t.length >= 3 ? hay.indexOf(t) !== -1 : words.some(w => w.indexOf(t) === 0));   // short tokens match word starts
+  });
+  if (cnt) cnt.textContent = out.length + ' found';
+  return out;
+}
+function setCaseSearch(kind, v) {
+  caseQuery[kind] = v || '';
+  clearTimeout(caseSearchT[kind]);
+  caseSearchT[kind] = setTimeout(() => { kind === 'oll' ? renderOLL() : renderPLL(); }, 140);
+}
+function clearCaseSearch(kind) {
+  const el = document.getElementById(kind + 'Search'); if (el) { el.value = ''; el.focus(); }
+  caseQuery[kind] = ''; kind === 'oll' ? renderOLL() : renderPLL();
+}
+window.setCaseSearch = setCaseSearch; window.clearCaseSearch = clearCaseSearch;
+document.addEventListener('keydown', e => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+  const kind = document.getElementById('page-oll')?.classList.contains('active') ? 'oll' : document.getElementById('page-pll')?.classList.contains('active') ? 'pll' : null;
+  if (!kind) return;
+  e.preventDefault(); document.getElementById(kind + 'Search')?.focus();
+});
 </script>
 
 </body>
 </html>
-
-
-
